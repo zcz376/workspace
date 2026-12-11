@@ -16,7 +16,13 @@
       media: [],
       devTasks: [],
       devNotes: [],
-      fitness: { weeklyPlan: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' }, records: [], checkins: [] },
+      fitness: {
+        weeklyPlan: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+        weekDone: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
+        weekDates: {},
+        records: [],
+        checkins: []
+      },
       diet: { plan: { breakfast: '', lunch: '', dinner: '', snack: '' }, records: [] },
       fun: { wishlist: [], played: [] }
     };
@@ -32,6 +38,8 @@
     });
     if (data.fitness && typeof data.fitness === 'object') {
       base.fitness.weeklyPlan = Object.assign(base.fitness.weeklyPlan, data.fitness.weeklyPlan || {});
+      base.fitness.weekDone = Object.assign(base.fitness.weekDone, data.fitness.weekDone || {});
+      base.fitness.weekDates = Object.assign({}, data.fitness.weekDates || {});
       base.fitness.records = Array.isArray(data.fitness.records) ? data.fitness.records : [];
       base.fitness.checkins = Array.isArray(data.fitness.checkins) ? data.fitness.checkins : [];
     }
