@@ -5,7 +5,7 @@ const { JSDOM } = require('jsdom');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRIPTS = [
-  'utils.js', 'store.js', 'ui.js', 'router.js',
+  'utils.js', 'chart.js', 'store.js', 'ui.js', 'router.js',
   'home.js', 'plan.js', 'media.js', 'dev.js', 'fitness.js', 'diet.js', 'fun.js',
   'backup.js', 'app.js'
 ];

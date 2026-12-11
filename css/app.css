@@ -182,4 +182,14 @@ a { color: var(--accent); text-decoration: none; }
 .calendar-day small { display: block; color: var(--text-sub); font-size: 11px; }
 
 .stars { color: var(--warning); letter-spacing: 2px; }
+
+.chart-summary { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--text-sub); margin-bottom: 12px; }
+.chart-summary b { color: var(--text); font-weight: 600; }
+.chart-svg { display: block; overflow: visible; }
+.chart-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart-axis { fill: var(--text-sub); font-size: 11px; }
+.chart-label { fill: var(--text); font-size: 12px; }
+.chart-value { fill: var(--text-sub); font-size: 11px; }
+.chart-bar { fill: var(--accent); }
+.chart-bar:hover { fill: var(--accent); opacity: .75; }
 @media (max-width: 900px) { .kanban { grid-template-columns: 1fr; } .topbar { flex-wrap: wrap; height: auto; padding: 10px; } }

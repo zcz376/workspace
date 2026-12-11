@@ -72,5 +72,19 @@
     return count;
   }
 
-  WB.utils = { uid, pad, dateKey, today, shiftDate, weekday, fmtDate, esc, debounce, byId, qs, qsa, sortByTime, safeNumber, streak };
+  function parseCount(value) {
+    if (value == null) return 0;
+    const s = String(value).replace(/,/g, '').trim();
+    const m = s.match(/^(-?\d+(?:\.\d+)?)\s*([万亿wWkK千]?)/);
+    if (!m) return 0;
+    let n = parseFloat(m[1]);
+    if (!Number.isFinite(n)) return 0;
+    const unit = m[2].toLowerCase();
+    if (unit === '万' || unit === 'w') n *= 10000;
+    else if (unit === '亿') n *= 100000000;
+    else if (unit === '千' || unit === 'k') n *= 1000;
+    return Math.round(n);
+  }
+
+  WB.utils = { uid, pad, dateKey, today, shiftDate, weekday, fmtDate, esc, debounce, byId, qs, qsa, sortByTime, safeNumber, streak, parseCount };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -81,11 +81,29 @@
     });
   }
 
+  function chartData(list) {
+    return list.filter(function (m) { return m.status === 'published'; }).map(function (m) {
+      return { label: m.title, value: U.parseCount(m.views) };
+    }).filter(function (x) { return x.value > 0; });
+  }
+
+  function chartHtml(list) {
+    if (activeTab !== 'published') return '';
+    const data = chartData(list);
+    if (!data.length) return '';
+    return '<div class="card">' +
+      '<div class="card-title">发布后数据概览 <span class="card-sub">按播放/阅读量统计</span></div>' +
+      WB.chart.summary(data) +
+      WB.chart.horizontalBar(data, { height: Math.max(120, data.length * 34 + 40) }) +
+      '</div>';
+  }
+
   function paintCards(view) {
     const box = U.qs('#media-cards', view);
     if (!box) return;
     const list = filteredItems();
-    box.innerHTML = list.length ? list.map(card).join('') : UI.emptyState('这里还没有内容，点“新选题”添加');
+    const html = chartHtml(list) + (list.length ? list.map(card).join('') : UI.emptyState('这里还没有内容，点“新选题”添加'));
+    box.innerHTML = html;
     bindCards(view);
   }
 
