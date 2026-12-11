@@ -47,7 +47,7 @@
 **仅开发 / 跑测试时需要 Node.js：**
 
 ```bash
-cd D:/新建APP
+cd 项目目录
 npm install     # 安装唯一的开发依赖 jsdom，仅供测试使用
 npm test        # 运行全部测试
 ```
