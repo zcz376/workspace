@@ -56,33 +56,18 @@
       '</div>';
   }
 
-  function render(view) {
+  function filteredItems() {
     const all = S.getState().media;
-    const filtered = all.filter(function (m) {
+    return all.filter(function (m) {
       if (m.status !== activeTab) return false;
       if (!keyword) return true;
       return [m.title, m.platform, m.note, m.link].some(function (s) {
         return String(s || '').toLowerCase().indexOf(keyword.toLowerCase()) >= 0;
       });
     });
-    const tabs = [['idea', '选题库'], ['scheduled', '发布排期'], ['published', '已发布']];
-    view.innerHTML =
-      '<div class="section">' +
-      '<div class="page-head"><h1 class="page-title">自媒体</h1><button type="button" class="btn btn-primary" id="media-add">+ 新选题</button></div>' +
-      '<div class="tabs">' + tabs.map(function (t) {
-        return '<button type="button" class="tab' + (activeTab === t[0] ? ' active' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>';
-      }).join('') + '</div>' +
-      '<div class="toolbar"><input type="text" id="media-search" placeholder="搜索标题、平台、备注" value="' + U.esc(keyword) + '"></div>' +
-      '<div class="grid-cards">' + (filtered.length ? filtered.map(card).join('') : UI.emptyState('这里还没有内容，点“新选题”添加')) + '</div>' +
-      '</div>';
+  }
 
-    const doc = view.ownerDocument;
-    doc.querySelector('#media-add').addEventListener('click', function () { openForm(); });
-    U.qsa('[data-tab]', view).forEach(function (btn) {
-      btn.addEventListener('click', function () { activeTab = btn.getAttribute('data-tab'); render(view); });
-    });
-    const search = doc.querySelector('#media-search');
-    search.addEventListener('input', U.debounce(function () { keyword = search.value.trim(); render(view); }, 150));
+  function bindCards(view) {
     U.qsa('[data-media-edit]', view).forEach(function (btn) {
       btn.addEventListener('click', function () { openForm(btn.getAttribute('data-media-edit')); });
     });
@@ -94,6 +79,39 @@
         });
       });
     });
+  }
+
+  function paintCards(view) {
+    const box = U.qs('#media-cards', view);
+    if (!box) return;
+    const list = filteredItems();
+    box.innerHTML = list.length ? list.map(card).join('') : UI.emptyState('这里还没有内容，点“新选题”添加');
+    bindCards(view);
+  }
+
+  function render(view) {
+    const tabs = [['idea', '选题库'], ['scheduled', '发布排期'], ['published', '已发布']];
+    view.innerHTML =
+      '<div class="section">' +
+      '<div class="page-head"><h1 class="page-title">自媒体</h1><button type="button" class="btn btn-primary" id="media-add">+ 新选题</button></div>' +
+      '<div class="tabs">' + tabs.map(function (t) {
+        return '<button type="button" class="tab' + (activeTab === t[0] ? ' active' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="toolbar"><input type="text" id="media-search" placeholder="搜索标题、平台、备注" value="' + U.esc(keyword) + '"></div>' +
+      '<div class="grid-cards" id="media-cards"></div>' +
+      '</div>';
+
+    const doc = view.ownerDocument;
+    doc.querySelector('#media-add').addEventListener('click', function () { openForm(); });
+    U.qsa('[data-tab]', view).forEach(function (btn) {
+      btn.addEventListener('click', function () { activeTab = btn.getAttribute('data-tab'); render(view); });
+    });
+    const search = doc.querySelector('#media-search');
+    search.addEventListener('input', U.debounce(function () {
+      keyword = search.value.trim();
+      paintCards(view);
+    }, 150));
+    paintCards(view);
   }
 
   WB.pages.media = { render, quickAdd: function () { activeTab = 'idea'; openForm(); } };
