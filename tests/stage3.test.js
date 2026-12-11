@@ -91,11 +91,12 @@ test('阶段3-05 饮食：记录新增与按日期回看（PRD 验收10）', fun
 test('阶段3-06 娱乐：想玩清单新增与标记完成评分（PRD 验收11）', function () {
   const app = makeApp();
   goto(app, '/fun');
-  click(app.document.querySelector('#fun-add'));
-  fillForm(app.document, { title: '塞尔达', type: 'game', reason: '口碑好', priority: 'high' });
+  click(app.document.querySelector('[data-fun-add="game"]'));
+  fillForm(app.document, { title: '塞尔达', reason: '口碑好', priority: 'high' });
   submit(app.document.querySelector('#modal-form'));
   assert.equal(app.WB.store.getState().fun.wishlist.length, 1);
   const id = app.WB.store.getState().fun.wishlist[0].id;
+  click(app.document.querySelector('[data-fun-tab="wishlist"]'));
   click(app.document.querySelector('[data-fun-finish="' + id + '"]'));
   const form = app.document.querySelector('#modal-form');
   form.elements.rating.value = '4';
@@ -110,18 +111,16 @@ test('阶段3-06 娱乐：想玩清单新增与标记完成评分（PRD 验收11
   app.dom.window.close();
 });
 
-test('阶段3-07 娱乐：按类型筛选（PRD 验收11）', function () {
+test('阶段3-07 娱乐：按类型分栏展示（PRD 验收11）', function () {
   const app = makeApp();
   app.WB.store.update(function (d) {
     d.fun.wishlist.push({ id: 'f1', title: '游戏A', type: 'game' });
     d.fun.wishlist.push({ id: 'f2', title: '电影B', type: 'movie' });
   });
   goto(app, '/fun');
-  const filter = app.document.querySelector('#fun-filter');
-  filter.value = 'movie';
-  filter.dispatchEvent(new app.window.Event('change', { bubbles: true }));
-  assert.ok(!app.document.querySelector('#view').textContent.includes('游戏A'));
-  assert.ok(app.document.querySelector('#view').textContent.includes('电影B'));
+  assert.ok(app.document.querySelector('[data-type-col="game"]').textContent.includes('游戏A'));
+  assert.ok(app.document.querySelector('[data-type-col="movie"]').textContent.includes('电影B'));
+  assert.ok(!app.document.querySelector('[data-type-col="movie"]').textContent.includes('游戏A'));
   app.dom.window.close();
 });
 
@@ -144,6 +143,7 @@ test('阶段3-08 健身/饮食/娱乐删除需确认（PRD 验收16）', functio
   click(app.document.querySelector('[data-modal-cancel]'));
   assert.equal(app.WB.store.getState().diet.records.length, 1);
   goto(app, '/fun');
+  click(app.document.querySelector('[data-fun-tab="wishlist"]'));
   click(app.document.querySelector('[data-fun-del="w1"]'));
   click(app.document.querySelector('[data-modal-cancel]'));
   assert.equal(app.WB.store.getState().fun.wishlist.length, 1);

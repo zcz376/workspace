@@ -11,7 +11,7 @@
     if (f.type === 'textarea') {
       control = '<textarea name="' + name + '" rows="' + (f.rows || 4) + '" placeholder="' + U.esc(f.placeholder || '') + '">' + U.esc(value) + '</textarea>';
     } else if (f.type === 'select') {
-      control = '<select name="' + name + '">' + (f.options || []).map(function (o) {
+      control = '<select name="' + name + '"' + (f.disabled ? ' disabled' : '') + '>' + (f.options || []).map(function (o) {
         const v = typeof o === 'object' ? o.value : o;
         const t = typeof o === 'object' ? o.label : o;
         return '<option value="' + U.esc(v) + '"' + (String(v) === String(value) ? ' selected' : '') + '>' + U.esc(t) + '</option>';
@@ -21,7 +21,7 @@
         return '<option value="' + n + '"' + (Number(value) === n ? ' selected' : '') + '>' + '★'.repeat(n) + '</option>';
       }).join('') + '</select>';
     } else {
-      control = '<input type="' + U.esc(f.type || 'text') + '" name="' + name + '" value="' + U.esc(value) + '" placeholder="' + U.esc(f.placeholder || '') + '"' + (f.min != null ? ' min="' + U.esc(f.min) + '"' : '') + (f.max != null ? ' max="' + U.esc(f.max) + '"' : '') + (f.step ? ' step="' + U.esc(f.step) + '"' : '') + '>';
+      control = '<input type="' + U.esc(f.type || 'text') + '" name="' + name + '" value="' + U.esc(value) + '" placeholder="' + U.esc(f.placeholder || '') + '"' + (f.min != null ? ' min="' + U.esc(f.min) + '"' : '') + (f.max != null ? ' max="' + U.esc(f.max) + '"' : '') + (f.step ? ' step="' + U.esc(f.step) + '"' : '') + (f.disabled ? ' disabled' : '') + '>';
     }
     return '<div class="field"><label for="f-' + name + '">' + label + '</label>' + control + '<div class="field-error" data-error-for="' + name + '"></div></div>';
   }

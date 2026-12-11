@@ -136,12 +136,13 @@ test('阶段5-验收10 饮食安排与按日期回看', function () {
   app.dom.window.close();
 });
 
-test('阶段5-验收11 娱乐想玩→已玩评分与筛选', function () {
+test('阶段5-验收11 娱乐想玩→已玩评分与归类', function () {
   const app = makeApp();
   app.WB.store.update(function (d) {
     d.fun.wishlist.push({ id: 'w1', title: '游戏A', type: 'game', priority: 'low' });
   });
   goto(app, '/fun');
+  click(app.document.querySelector('[data-fun-tab="wishlist"]'));
   click(app.document.querySelector('[data-fun-finish="w1"]'));
   const form = app.document.querySelector('#modal-form');
   fillForm(app.document, { rating: '5', hours: '10', note: '好玩' });
