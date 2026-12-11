@@ -108,6 +108,7 @@
     if (importBtn) importBtn.addEventListener('click', function () { WB.backup.doImport(); });
 
     bindMoreMenu();
+    if (WB.theme && typeof WB.theme.init === 'function') WB.theme.init();
     updateFoot();
   }
 

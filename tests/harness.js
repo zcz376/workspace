@@ -5,7 +5,7 @@ const { JSDOM } = require('jsdom');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCRIPTS = [
-  'utils.js', 'chart.js', 'store.js', 'ui.js', 'router.js',
+  'utils.js', 'chart.js', 'store.js', 'ui.js', 'router.js', 'theme.js',
   'home.js', 'plan.js', 'media.js', 'dev.js', 'fitness.js', 'diet.js', 'fun.js',
   'backup.js', 'app.js'
 ];
@@ -22,6 +22,7 @@ function makeApp(options) {
   if (!w.URL.createObjectURL) w.URL.createObjectURL = function () { return 'blob:test'; };
   if (!w.URL.revokeObjectURL) w.URL.revokeObjectURL = function () {};
   if (options.seed !== undefined) w.localStorage.setItem('workbench.data.v1', options.seed);
+  if (options.ui !== undefined) w.localStorage.setItem('workbench.ui.v1', JSON.stringify(options.ui));
   w.console.error = function () {};
   SCRIPTS.forEach(function (file) {
     const code = fs.readFileSync(path.join(ROOT, 'js', file), 'utf8');
