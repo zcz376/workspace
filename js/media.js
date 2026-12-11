@@ -91,7 +91,7 @@
     if (activeTab !== 'published') return '';
     const data = chartData(list);
     if (!data.length) return '';
-    return '<div class="card">' +
+    return '<div class="card chart-card">' +
       '<div class="card-title">发布后数据概览 <span class="card-sub">按播放/阅读量统计</span></div>' +
       WB.chart.summary(data) +
       WB.chart.horizontalBar(data, { height: Math.max(120, data.length * 34 + 40) }) +

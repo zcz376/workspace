@@ -82,14 +82,14 @@
   function taskRow(t) {
     const tags = UI.statusTag(t.priority || 'medium') + UI.statusTag(t.category || 'other') +
       (t.sourceId ? '<span class="tag">重复</span>' : '');
-    return '<div class="item">' +
+    return '<div class="item' + (t.done ? ' done' : '') + '">' +
       '<input type="checkbox" data-toggle-task="' + U.esc(t.id) + '"' + (t.done ? ' checked' : '') + ' aria-label="完成">' +
-      '<div style="flex:1">' +
-      (t.done ? '<s>' + U.esc(t.title) + '</s>' : U.esc(t.title)) +
-      '<div>' + tags + '</div></div>' +
+      '<div class="item-main">' +
+      '<div class="item-title">' + U.esc(t.title) + '</div>' +
+      '<div class="item-meta">' + tags + '</div></div>' +
       '<span class="item-actions">' +
-      '<button type="button" class="btn" data-edit-task="' + U.esc(t.id) + '">编辑</button> ' +
-      '<button type="button" class="btn" data-delete-task="' + U.esc(t.id) + '">删除</button>' +
+      '<button type="button" class="btn btn-small" data-edit-task="' + U.esc(t.id) + '">编辑</button>' +
+      '<button type="button" class="btn btn-small" data-delete-task="' + U.esc(t.id) + '">删除</button>' +
       '</span></div>';
   }
 
@@ -99,32 +99,55 @@
     const list = filterCategory === 'all' ? all : all.filter(function (t) { return t.category === filterCategory; });
     const pending = list.filter(function (t) { return !t.done; });
     const done = list.filter(function (t) { return t.done; });
+    const isToday = viewDate === U.today();
 
     view.innerHTML =
       '<div class="section">' +
-      '<div class="toolbar">' +
-      '<button type="button" class="btn" data-prev>前一天</button>' +
-      '<strong>' + U.fmtDate(viewDate, true) + '</strong>' +
-      '<button type="button" class="btn" data-next>后一天</button>' +
-      '<button type="button" class="btn" data-today>今天</button>' +
-      '<input type="date" id="plan-date" value="' + U.esc(viewDate) + '">' +
-      '<span class="spacer"></span>' +
-      '<select id="plan-filter">' +
-      [['all', '全部分类'], ['work', '工作'], ['life', '生活'], ['other', '其他']].map(function (pair) {
-        return '<option value="' + pair[0] + '"' + (filterCategory === pair[0] ? ' selected' : '') + '>' + pair[1] + '</option>';
-      }).join('') + '</select>' +
-      '<button type="button" class="btn btn-primary" id="plan-add">+ 新任务</button>' +
+      '<div class="page-head">' +
+        '<div>' +
+          '<h1 class="page-title">今日计划</h1>' +
+          '<div class="page-sub">共 ' + all.length + ' 项 · 未完成 ' + pending.length + ' · 已完成 ' + done.length + '</div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-primary" id="plan-add">+ 新增任务</button>' +
       '</div>' +
-      '<h3 class="section-title">未完成（' + pending.length + '）</h3>' +
-      '<div class="list">' + (pending.length ? pending.map(taskRow).join('') : UI.emptyState('还没有待办任务，点右上角新增')) + '</div>' +
-      '<h3 class="section-title" style="margin-top:20px">已完成（' + done.length + '）</h3>' +
-      '<div class="list">' + (done.length ? done.map(taskRow).join('') : UI.emptyState('暂无已完成任务')) + '</div>' +
+
+      '<div class="toolbar">' +
+        '<button type="button" class="btn btn-icon" data-prev aria-label="前一天">' +
+          '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg>' +
+        '</button>' +
+        '<strong style="font-size:13px;font-weight:500">' + U.esc(U.fmtDate(viewDate, true)) + '</strong>' +
+        '<button type="button" class="btn btn-icon" data-next aria-label="后一天">' +
+          '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg>' +
+        '</button>' +
+        (isToday ? '' : '<button type="button" class="btn btn-small" data-today>今天</button>') +
+        '<label class="date-pick">' +
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>' +
+          '选日期' +
+          '<input type="date" id="plan-date" value="' + U.esc(viewDate) + '" aria-label="选择日期">' +
+        '</label>' +
+        '<span class="spacer"></span>' +
+        '<select id="plan-filter" aria-label="按分类筛选">' +
+        [['all', '全部分类'], ['work', '工作'], ['life', '生活'], ['other', '其他']].map(function (pair) {
+          return '<option value="' + pair[0] + '"' + (filterCategory === pair[0] ? ' selected' : '') + '>' + pair[1] + '</option>';
+        }).join('') + '</select>' +
+      '</div>' +
+
+      '<h2 class="section-title">未完成 <span class="card-sub">' + pending.length + ' 项</span></h2>' +
+      (pending.length
+        ? '<div class="list">' + pending.map(taskRow).join('') + '</div>'
+        : UI.emptyState('还没有待办任务，点右上角新增')) +
+
+      (done.length
+        ? '<h2 class="section-title" style="margin-top:18px">已完成 <span class="card-sub">' + done.length + ' 项</span></h2>' +
+          '<div class="list">' + done.map(taskRow).join('') + '</div>'
+        : '<div class="empty" style="margin-top:14px">今天还没有已完成的任务</div>') +
       '</div>';
 
     const doc = view.ownerDocument;
     doc.querySelector('[data-prev]').addEventListener('click', function () { viewDate = U.shiftDate(viewDate, -1); render(view); });
     doc.querySelector('[data-next]').addEventListener('click', function () { viewDate = U.shiftDate(viewDate, 1); render(view); });
-    doc.querySelector('[data-today]').addEventListener('click', function () { viewDate = U.today(); render(view); });
+    const todayBtn = doc.querySelector('[data-today]');
+    if (todayBtn) todayBtn.addEventListener('click', function () { viewDate = U.today(); render(view); });
     const dateInput = doc.querySelector('#plan-date');
     dateInput.addEventListener('change', function () { if (dateInput.value) { viewDate = dateInput.value; render(view); } });
     const filter = doc.querySelector('#plan-filter');

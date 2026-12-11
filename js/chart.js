@@ -51,10 +51,10 @@
     const avg = Math.round(total / items.length);
     const best = items.reduce(function (a, b) { return b.value > a.value ? b : a; });
     return '<div class="chart-summary">' +
-      '<span>共 <b>' + items.length + '</b> 条</span>' +
-      '<span>总计 <b>' + fmt(total) + '</b></span>' +
-      '<span>平均 <b>' + fmt(avg) + '</b></span>' +
-      '<span>最高 <b>' + U.esc(best.label) + '</b>（' + fmt(best.value) + '）</span>' +
+      '<div><span>条数</span><b>' + items.length + '</b></div>' +
+      '<div><span>总计</span><b>' + fmt(total) + '</b></div>' +
+      '<div><span>平均</span><b>' + fmt(avg) + '</b></div>' +
+      '<div><span>最高</span><b>' + U.esc(best.label) + '</b></div>' +
       '</div>';
   }
 

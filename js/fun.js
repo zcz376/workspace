@@ -17,7 +17,7 @@
       '<button type="button" class="tab' + (activeTab === 'wishlist' ? ' active' : '') + '" data-fun-tab="wishlist">想玩清单</button>' +
       '<button type="button" class="tab' + (activeTab === 'played' ? ' active' : '') + '" data-fun-tab="played">已玩记录</button>' +
       '</div>' +
-      '<div class="toolbar"><select id="fun-filter">' +
+      '<div class="toolbar"><span class="spacer"></span><select id="fun-filter">' +
       [['all', '全部类型']].concat(TYPES).map(function (t) {
         return '<option value="' + t[0] + '"' + (filterType === t[0] ? ' selected' : '') + '>' + t[1] + '</option>';
       }).join('') + '</select></div>' +

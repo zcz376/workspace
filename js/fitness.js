@@ -100,8 +100,10 @@
         return '<tr><th>' + day[1] + '</th>' +
           '<td><input type="text" data-week="' + day[0] + '" value="' + U.esc(d.fitness.weeklyPlan[day[0]] || '') + '" placeholder="填当天训练内容"></td>' +
           '<td class="card-sub">' + U.esc(dates[day[0]] || '') + '</td>' +
-          '<td><button type="button" class="btn' + (done ? ' btn-primary' : '') + '" data-plan-done="' + day[0] + '">完成</button> ' +
-          '<button type="button" class="btn' + (!done ? ' btn-primary' : '') + '" data-plan-undone="' + day[0] + '">未完成</button></td></tr>';
+          '<td><span class="seg">' +
+          '<button type="button" class="seg-btn' + (done ? ' on is-done' : '') + '" data-plan-done="' + day[0] + '">完成</button>' +
+          '<button type="button" class="seg-btn' + (!done ? ' on' : '') + '" data-plan-undone="' + day[0] + '">未完成</button>' +
+          '</span></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 

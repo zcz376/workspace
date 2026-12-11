@@ -36,8 +36,8 @@
       '<form id="modal-form">' + fields.map(fieldHtml).join('') +
       '<div class="modal-foot">' +
       (config.extraButtons || '') +
-      '<button type="button" class="btn" data-modal-cancel>取消</button>' +
-      '<button type="submit" class="btn btn-primary" data-modal-submit>确定</button>' +
+      '<button type="button" class="btn" data-modal-cancel>' + U.esc(config.cancelText || '取消') + '</button>' +
+      (config.hideSubmit ? '' : '<button type="submit" class="btn btn-primary" data-modal-submit>确定</button>') +
       '</div></form></div></div>';
     root.innerHTML = html;
 
@@ -110,7 +110,7 @@
       todo: ['待办', ''], doing: ['进行中', 'blue'], done: ['已完成', 'green'],
       idea: ['选题', ''], scheduled: ['排期', 'amber'], published: ['已发布', 'green'],
       high: ['高', 'red'], medium: ['中', 'amber'], low: ['低', ''],
-      work: ['工作', 'blue'], life: ['生活', 'green'],
+      work: ['工作', 'blue'], life: ['生活', 'green'], other: ['其他', ''],
       game: ['游戏', 'blue'], movie: ['影视', 'amber'], book: ['书', 'green'],
       breakfast: ['早餐', 'amber'], lunch: ['午餐', 'blue'], dinner: ['晚餐', 'green'], snack: ['加餐', '']
     };

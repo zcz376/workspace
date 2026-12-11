@@ -5,7 +5,7 @@
   const U = WB.utils, S = WB.store, UI = WB.ui;
   let activeTab = 'plan';
   let viewDate = U.today();
-  const MEALS = [['breakfast', '早餐'], ['lunch', '午餐'], ['dinner', '晚餐'], ['snack', '加餐']];
+  const MEALS = [['breakfast', '早餐', '07:30'], ['lunch', '午餐', '12:00'], ['dinner', '晚餐', '18:30'], ['snack', '加餐', '15:30']];
 
   function render(view) {
     const d = S.getState();
@@ -21,28 +21,38 @@
   }
 
   function renderPlan(d) {
-    return '<div class="card"><h3>食谱安排（输入自动保存）</h3>' +
+    return '<div class="card"><div class="card-title">食谱安排 <span class="card-sub">输入即自动保存</span></div>' +
+      '<div class="meal-grid">' +
       MEALS.map(function (meal) {
-        return '<div class="field"><label>' + meal[1] + '</label>' +
+        return '<div class="field"><label>' + meal[1] + ' · ' + meal[2] + '</label>' +
           '<input type="text" data-meal="' + meal[0] + '" value="' + U.esc(d.diet.plan[meal[0]] || '') + '" placeholder="计划吃什么"></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div>';
   }
 
   function renderRecords(d) {
     const records = d.diet.records.filter(function (r) { return r.date === viewDate; });
     return '<div class="toolbar">' +
-      '<button type="button" class="btn" data-diet-prev>前一天</button>' +
-      '<strong>' + U.fmtDate(viewDate, true) + '</strong>' +
-      '<button type="button" class="btn" data-diet-next>后一天</button>' +
-      '<button type="button" class="btn" data-diet-today>今天</button>' +
-      '<input type="date" id="diet-date" value="' + U.esc(viewDate) + '">' +
+      '<button type="button" class="btn btn-icon" data-diet-prev aria-label="前一天">' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>' +
+      '<strong style="font-size:13px;font-weight:500">' + U.fmtDate(viewDate, true) + '</strong>' +
+      '<button type="button" class="btn btn-icon" data-diet-next aria-label="后一天">' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg></button>' +
+      '<button type="button" class="btn btn-small" data-diet-today>今天</button>' +
+      '<label class="date-pick">' +
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>' +
+        '选日期' +
+        '<input type="date" id="diet-date" value="' + U.esc(viewDate) + '" aria-label="选择日期">' +
+      '</label>' +
       '</div>' +
       '<div class="list">' + (records.length ? records.map(function (r) {
-        return '<div class="item"><div style="flex:1"><div>' + UI.statusTag(r.meal === 'breakfast' ? 'life' : (r.meal || '')) +
-          U.esc(r.content) + '</div>' +
+        return '<div class="item"><div class="item-main"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+          UI.statusTag(r.meal === 'breakfast' ? 'life' : (r.meal || '')) +
+          '<span>' + U.esc(r.content) + '</span></div>' +
           '<div class="item-meta">' + (r.portion ? U.esc(r.portion) : '') + (r.note ? ' · ' + U.esc(r.note) : '') + '</div></div>' +
-          '<button type="button" class="btn" data-diet-edit="' + U.esc(r.id) + '">编辑</button> ' +
-          '<button type="button" class="btn" data-diet-del="' + U.esc(r.id) + '">删除</button></div>';
+          '<span class="item-actions">' +
+          '<button type="button" class="btn btn-small" data-diet-edit="' + U.esc(r.id) + '">编辑</button>' +
+          '<button type="button" class="btn btn-small" data-diet-del="' + U.esc(r.id) + '">删除</button>' +
+          '</span></div>';
       }).join('') : UI.emptyState('这天还没有饮食记录，点右上角新增')) + '</div>';
   }
 
