@@ -99,3 +99,42 @@ test('选题推荐-采用后写入选题库并打开编辑表单', function () {
   assert.ok(app.document.querySelector('#view').textContent.includes(title));
   app.dom.window.close();
 });
+
+test('选题推荐-异常数据与非有限页码不崩溃', function () {
+  const app = makeApp();
+  app.WB.store.update(function (d) {
+    d.devNotes.push(null);
+    d.tasks.push(null);
+  });
+  const list = app.WB.media.recommend(app.WB.store.getState(), { page: Infinity });
+  assert.equal(list.length, 4);
+  assert.ok(list.every(function (r) { return r && r.title; }));
+  app.dom.window.close();
+});
+
+test('选题推荐-筛选平台消失后回退到全部平台', function () {
+  const app = makeApp();
+  app.WB.store.update(function (d) {
+    d.media.push({ id: 'p', title: '本地工作台搭建', platform: '知乎', status: 'published', views: '2万' });
+  });
+  goto(app, '/media');
+  click(app.document.querySelector('[data-tab="recommend"]'));
+  setValue(app.document.querySelector('#rec-platform'), '知乎');
+  assert.equal(app.document.querySelector('#rec-platform').value, '知乎');
+
+  app.WB.store.update(function (d) { d.media = []; });
+  app.WB.router.render();
+  assert.equal(app.document.querySelector('#rec-platform').value, 'all');
+  assert.equal(app.document.querySelectorAll('#rec-list .rec-item').length, 4);
+  app.dom.window.close();
+});
+
+test('选题推荐-过长已发布标题按短语提取话题', function () {
+  const app = makeApp();
+  app.WB.store.update(function (d) {
+    d.media.push({ id: 'p', title: '从零搭建本地个人工作台：完整架构与数据设计', platform: 'B站', status: 'published', views: '2万' });
+  });
+  const signals = app.WB.media.buildSignals(app.WB.store.getState());
+  assert.ok(signals.topics.some(function (t) { return t.text === '从零搭建本地个人工作台'; }));
+  app.dom.window.close();
+});

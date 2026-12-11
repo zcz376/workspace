@@ -35,8 +35,13 @@
     return Math.abs(h).toString(36);
   }
 
+  function cleanText(value) {
+    return String(value == null ? '' : value).trim()
+      .replace(/^["'「《]/, '').replace(/["'」》]$/, '');
+  }
+
   function usable(word) {
-    const w = String(word || '').trim().replace(/^["'「《]/, '').replace(/["'」》]$/, '');
+    const w = cleanText(word);
     if (w.length < 2 || w.length > 16) return false;
     if (STOP_WORDS.indexOf(w) >= 0) return false;
     if (/^\d+$/.test(w)) return false;
@@ -51,7 +56,7 @@
   }
 
   function addTopic(map, text, source, score) {
-    const clean = String(text || '').trim().replace(/^["'「《]/, '').replace(/["'」》]$/, '');
+    const clean = cleanText(text);
     if (!usable(clean)) return;
     const key = source + '|' + clean;
     if (!map.has(key)) {
@@ -70,17 +75,26 @@
       return U.parseCount(b.views) - U.parseCount(a.views);
     });
 
+    // 话题来源优先级：已发布内容数据 > 技术笔记 > 近期任务；本机无数据时回退到通用话题。
     const topics = new Map();
     ranked.slice(0, 5).forEach(function (m, i) {
-      addTopic(topics, m.title, 'published', 100 - i * 10 + Math.min(U.parseCount(m.views), 40));
+      const score = 100 - i * 10 + Math.min(U.parseCount(m.views), 40);
+      const words = splitWords(m.title);
+      if (words.length) {
+        words.slice(0, 2).forEach(function (word) { addTopic(topics, word, 'published', score); });
+      } else {
+        addTopic(topics, m.title, 'published', score);
+      }
     });
     notes.forEach(function (n) {
+      if (!n) return;
       String(n.tags || '').split(/[,，、\s]+/).forEach(function (tag) {
         addTopic(topics, tag, 'note', 18);
       });
       splitWords(n.title).slice(0, 2).forEach(function (word) { addTopic(topics, word, 'note', 12); });
     });
     tasks.forEach(function (t) {
+      if (!t) return;
       splitWords(t.title).slice(0, 1).forEach(function (word) { addTopic(topics, word, 'task', 8); });
     });
     if (!topics.size) {
@@ -92,9 +106,9 @@
     const platforms = Array.from(platformSet).slice(0, 6);
     if (!platforms.length) platforms.push.apply(platforms, DEFAULT_PLATFORMS);
 
-    const haystack = notes.map(function (n) {
+    const haystack = notes.filter(Boolean).map(function (n) {
       return [n.title, n.content, n.tags].join(' ');
-    }).concat(tasks.map(function (t) { return t.title; })).join(' ').toLowerCase();
+    }).concat(tasks.filter(Boolean).map(function (t) { return t.title; })).join(' ').toLowerCase();
     const hotDirections = DIRECTIONS.filter(function (d) {
       return haystack.indexOf(d.label) >= 0 || haystack.indexOf(d.value) >= 0;
     }).map(function (d) { return d.label; });
@@ -165,8 +179,10 @@
     }
     if (!list.length) return [];
 
+    // 每批固定 4 条，页码超出候选数时循环取，避免“换一批”走到空白。
     const pageSize = 4;
-    const page = Math.max(0, Number(options.page) || 0);
+    const rawPage = Number(options.page);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 0;
     const start = (page * pageSize) % list.length;
     const result = [];
     for (let i = 0; i < pageSize && i < list.length; i++) {
@@ -295,6 +311,8 @@
   function recommendHtml() {
     const state = S.getState();
     const signals = buildSignals(state);
+    if (recPlatform !== 'all' && signals.platforms.indexOf(recPlatform) < 0) recPlatform = 'all';
+    if (recDirection !== 'all' && !DIRECTIONS.some(function (d) { return d.value === recDirection; })) recDirection = 'all';
     currentRecommendations = recommend(state, {
       platform: recPlatform, direction: recDirection, page: recPage, skip: Array.from(skipped)
     });
