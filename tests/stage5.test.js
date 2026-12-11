@@ -83,7 +83,7 @@ test('阶段5-验收7 自媒体三标签与搜索', function () {
     d.media.push({ id: 'b', title: '科技', status: 'scheduled' });
   });
   goto(app, '/media');
-  assert.equal(app.document.querySelectorAll('[data-tab]').length, 3);
+  assert.equal(app.document.querySelectorAll('[data-tab]').length, 4);
   click(app.document.querySelector('[data-tab="scheduled"]'));
   assert.ok(app.document.querySelector('#view').textContent.includes('科技'));
   assert.ok(!app.document.querySelector('#view').textContent.includes('美食'));

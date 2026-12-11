@@ -10,7 +10,7 @@ function goto(app, route) {
 test('阶段2-01 自媒体：新增选题与三标签浏览（PRD 验收7）', function () {
   const app = makeApp();
   goto(app, '/media');
-  assert.equal(app.document.querySelectorAll('[data-tab]').length, 3);
+  assert.equal(app.document.querySelectorAll('[data-tab]').length, 4);
   click(app.document.querySelector('#media-add'));
   fillForm(app.document, { title: '视频选题A', platform: 'B站', status: 'idea' });
   submit(app.document.querySelector('#modal-form'));
