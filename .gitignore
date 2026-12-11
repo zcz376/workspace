@@ -1,0 +1,10 @@
+# 测试依赖，不属于应用本身
+node_modules/
+
+# 用户本地备份数据
+backups/
+*.json.bak
+
+# 系统文件
+.DS_Store
+Thumbs.db
